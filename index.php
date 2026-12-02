@@ -4,6 +4,8 @@ require 'vendor/autoload.php';
 
 use App\LegacySerializable;
 use App\MagicClass;
+use App\Point;
+use App\Vector;
 
 if (PHP_SAPI !== 'cli') {
     header('Content-Type: text/plain; charset=utf-8');
@@ -66,3 +68,27 @@ $exported = eval('return ' . $code . ';');
 
 step('unset(...): уничтожение объектов - __destruct (по разу на каждый объект MagicClass)');
 unset($obj, $copy, $restored, $exported);
+
+echo PHP_EOL . '=== Геометрия ===' . PHP_EOL;
+
+// Точка с произвольными координатами и три вектора
+$t1 = new Point(2, 3);
+$v1 = new Vector(3, 4);    // произвольный вектор
+$v2 = new Vector(0, 0);    // нулевой вектор
+$v3 = new Vector(-4, 3);   // перпендикулярный V1: 3 * (-4) + 4 * 3 = 0
+
+echo 'T1 = ' . $t1 . PHP_EOL;
+
+// Длины векторов и проверка на нулевой вектор
+foreach (['V1' => $v1, 'V2' => $v2, 'V3' => $v3] as $name => $vector) {
+    echo $name . ' = ' . $vector
+        . ', длина = ' . $vector->length()
+        . ', нулевой: ' . ($vector->isZero() ? 'да' : 'нет') . PHP_EOL;
+}
+
+// Проверка перпендикулярности
+echo 'V1 и V3 перпендикулярны: ' . ($v1->isPerpendicular($v3) ? 'да' : 'нет') . PHP_EOL;
+
+// Перенос точки T1 на вектор V1
+$t1->moveByVector($v1);
+echo 'T1 после переноса на V1 = ' . $t1 . PHP_EOL;
